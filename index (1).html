@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Golf Trip Wrapped</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rock-900:#190D0A; --rock-800:#271510; --rock-700:#3A211A; --rock-600:#4E2E24;
+  --sand:#F3E6D2; --sand-dim:#B9A289;
+  --fairway:#86B96B; --sun:#E8743B;
+  --gut:clamp(16px,4vw,40px);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--rock-900);
+  background-image:radial-gradient(120% 70% at 50% -10%, #583024 0%, #2E1912 42%, #190D0A 100%);
+  background-attachment:fixed;
+  color:var(--sand);
+  font:400 16px/1.55 Barlow,system-ui,sans-serif;
+  min-height:100vh;
+}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--gut) 72px}
+
+/* ---------- top bar ---------- */
+.bar{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  padding:18px 0 16px;border-bottom:1px solid var(--rock-600);
+}
+.brand{font:900 15px/1 Archivo,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.bar .spacer{flex:1 1 auto}
+select{
+  appearance:none;background:var(--rock-700);color:var(--sand);
+  border:1px solid var(--rock-600);border-radius:3px;
+  font:600 15px/1 Barlow,sans-serif;padding:9px 34px 9px 12px;cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23B9A289'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+}
+select:focus-visible,button:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.status{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--sand-dim)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--fairway);flex:none}
+.dot.sample{background:var(--sun)}
+.dot.err{background:#D8504A}
+
+input[type="date"]{
+  background:var(--rock-700);color:var(--sand);border:1px solid var(--rock-600);
+  border-radius:3px;font:500 14px/1 Barlow,sans-serif;padding:8px 10px;
+}
+input[type="date"]:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.btn.small{padding:8px 13px;font-size:14px}
+.btn.small[disabled]{opacity:.45}
+
+/* ---------- header ---------- */
+.head{padding:44px 0 36px;display:flex;flex-wrap:wrap;gap:32px;align-items:flex-end}
+.totals{flex-wrap:wrap}
+.head h1{
+  font:900 clamp(38px,8vw,78px)/0.92 Archivo,sans-serif;
+  letter-spacing:-.025em;max-width:9ch;
+}
+.sub{color:var(--sand-dim);font-size:15.5px;margin-top:12px}
+.totals{display:flex;gap:30px;margin-left:auto}
+.tot .n{font:900 clamp(32px,6vw,50px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.tot .n.sun{color:var(--sun)}
+.tot .k{font-size:13px;color:var(--sand-dim);margin-top:4px}
+
+/* ---------- sections ---------- */
+section{padding-top:40px}
+h2{font:700 17px/1 Archivo,sans-serif;color:var(--sand);padding-bottom:16px}
+.note{font-size:13.5px;color:var(--sand-dim);margin-top:10px}
+
+/* ---------- scorecard ---------- */
+.cardscroll{overflow-x:auto;padding-bottom:6px}
+table.sc{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:760px}
+table.sc th,table.sc td{padding:0;text-align:center}
+table.sc .lbl{
+  text-align:left;padding-right:16px;white-space:nowrap;
+  font-size:14px;font-weight:600;min-width:188px;
+}
+table.sc thead th{font:600 13px/1 Barlow,sans-serif;color:var(--sand-dim);padding-bottom:9px}
+table.sc .par td,table.sc .par th{color:var(--sand-dim);font-size:13.5px;padding:12px 0 4px}
+table.sc tbody tr.round td,table.sc tbody tr.round th{padding:9px 0}
+table.sc tbody tr.par+tr.round td,table.sc tbody tr.par+tr.round th{border-bottom:1px solid #33201a}
+.mark{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:27px;height:27px;font-size:15px;font-weight:600;
+}
+.mark.b{border:1.5px solid var(--fairway);border-radius:50%;color:var(--fairway)}
+.mark.e{border:1.5px solid var(--fairway);border-radius:50%;color:var(--fairway);
+        box-shadow:0 0 0 3.5px var(--rock-900),0 0 0 5px var(--fairway)}
+.mark.g{border:1px solid #6E4A3C;color:var(--sand)}
+.mark.d{border:1.5px solid var(--sun);color:var(--sun);
+        box-shadow:0 0 0 3.5px var(--rock-900),0 0 0 5px var(--sun)}
+.tcol{font-weight:700;padding-left:14px!important}
+.key{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;font-size:13.5px;color:var(--sand-dim)}
+.key span{display:flex;align-items:center;gap:8px}
+
+/* ---------- breakdown ---------- */
+.break{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:1px;background:var(--rock-600)}
+.break div{background:var(--rock-800);padding:18px 16px}
+.break .n{font:900 30px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.break .k{font-size:12.5px;color:var(--sand-dim);margin-top:6px;text-transform:lowercase}
+
+/* ---------- ranks ---------- */
+.ranks{display:grid;gap:1px;background:var(--rock-600)}
+.rk{
+  background:var(--rock-800);display:grid;
+  grid-template-columns:1fr auto auto;gap:18px;align-items:baseline;
+  padding:16px 18px;
+}
+.rk .name{font-weight:600}
+.rk .val{font:700 25px/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;justify-self:end}
+.rk .pos{font-size:14px;color:var(--sand-dim);min-width:84px;text-align:right}
+.rk .pos b{color:var(--fairway);font-size:16px}
+.rk .pos.low b{color:var(--sand)}
+
+/* ---------- two-up cards ---------- */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(282px,1fr));gap:1px;background:var(--rock-600)}
+.two>div{background:var(--rock-800);padding:24px}
+.big{font:900 clamp(40px,7vw,60px)/1 Archivo,sans-serif}
+.big.sun{color:var(--sun)}
+.big.gr{color:var(--fairway)}
+.cap{font-size:14.5px;color:var(--sand-dim);margin-top:10px;max-width:40ch}
+
+/* ---------- superlatives ---------- */
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(246px,1fr));gap:1px;background:var(--rock-600)}
+.aw{background:var(--rock-800);padding:20px}
+.aw.mine{background:var(--rock-700);box-shadow:inset 3px 0 0 var(--sun)}
+.aw .ttl{font:700 16px/1.2 Archivo,sans-serif}
+.aw .sub{font-size:13px;color:var(--sand-dim);margin-top:3px}
+.aw .who{font:700 22px/1.2 Archivo,sans-serif;color:var(--fairway);margin-top:14px}
+.aw.mine .who{color:var(--sun)}
+.aw .val{font-size:15px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.aw .det{font-size:13px;color:var(--sand-dim);margin-top:4px}
+
+/* ---------- import ---------- */
+.imp{background:var(--rock-800);border:1px solid var(--rock-600);padding:22px;margin-top:4px}
+.improw{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.btn{
+  appearance:none;border:1px solid var(--sun);background:transparent;color:var(--sun);
+  font:600 15px/1 Barlow,sans-serif;padding:11px 18px;border-radius:3px;cursor:pointer;
+}
+.btn:hover{background:var(--sun);color:var(--rock-900)}
+.btn[disabled]{opacity:.5;cursor:default;background:transparent;color:var(--sun)}
+.imp .hint{font-size:13.5px;color:var(--sand-dim);max-width:62ch;margin-top:12px}
+.impout{margin-top:16px;font-size:14.5px;display:none}
+.impout.on{display:block}
+.impout .ok{color:var(--fairway);font-weight:600}
+.impout .bad{color:#E8835E;font-weight:600}
+.impout ul{margin:8px 0 0 18px;color:var(--sand-dim)}
+.impout li{margin-bottom:3px}
+.rt{width:100%;min-width:620px;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}
+.rt th{font:600 12.5px/1 Barlow,sans-serif;color:var(--sand-dim);text-align:right;padding:0 0 9px 14px;border-bottom:1px solid var(--rock-600)}
+.rt th:first-child,.rt td:first-child,.rt th:nth-child(2),.rt td:nth-child(2){text-align:left;padding-left:0}
+.rt th:nth-child(2),.rt td:nth-child(2){padding-left:14px}
+.rt td{padding:10px 0 10px 14px;text-align:right;border-bottom:1px solid #2E1A14;font-size:14.5px}
+
+/* ---------- uploads + par editor ---------- */
+.sub3{font:700 15px/1 Archivo,sans-serif;color:var(--sand);margin:26px 0 12px}
+.xbtn{
+  appearance:none;border:1px solid var(--rock-600);background:transparent;
+  color:var(--sand-dim);font:600 14px/1 Barlow,sans-serif;
+  width:28px;height:28px;border-radius:3px;cursor:pointer;
+}
+.xbtn:hover{border-color:#D8504A;color:#E8835E}
+.xbtn[disabled]{opacity:.4;cursor:default}
+.pargrid{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:16px}
+@media (max-width:720px){.pargrid{grid-template-columns:repeat(5,1fr)}}
+.parcell{display:flex;flex-direction:column;gap:4px}
+.parcell label{font-size:11.5px;color:var(--sand-dim);text-align:center}
+.parcell input{
+  width:100%;background:var(--rock-900);color:var(--sand);
+  border:1px solid var(--rock-600);border-radius:3px;
+  font:600 16px/1 Barlow,sans-serif;padding:9px 0;text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+.parcell input:focus-visible{outline:2px solid var(--sun);outline-offset:1px}
+.parcell input.unsure{border-color:var(--sun);color:var(--sun)}
+table.sc .par td.pu{color:var(--sun);cursor:help}
+table.sc .par td.pu::after{content:"?";font-size:10px;vertical-align:super;margin-left:1px}
+
+/* ---------- field table ---------- */
+.field{width:100%;min-width:640px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.field th{
+  font:600 12.5px/1 Barlow,sans-serif;color:var(--sand-dim);text-align:right;
+  padding:0 0 10px 14px;border-bottom:1px solid var(--rock-600);
+}
+.field th:first-child,.field td:first-child{text-align:left;padding-left:0}
+.field th:nth-child(2),.field td:nth-child(2){text-align:left}
+.field td{padding:11px 0 11px 14px;text-align:right;border-bottom:1px solid #2E1A14;font-size:15px}
+.field tr.me td{background:var(--rock-700);font-weight:700}
+.field tr.me td:first-child{box-shadow:inset 3px 0 0 var(--sun)}
+
+/* ---------- states ---------- */
+.msg{
+  border:1px solid var(--rock-600);background:var(--rock-800);
+  padding:22px;margin-top:28px;font-size:15px;max-width:68ch;
+}
+.msg h3{font:700 16px/1.3 Archivo,sans-serif;margin-bottom:9px}
+.msg code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;
+  background:var(--rock-900);padding:2px 5px;border-radius:2px;color:var(--sun);
+}
+.banner{
+  display:flex;gap:12px;align-items:flex-start;
+  background:var(--rock-700);border-left:3px solid var(--sun);
+  padding:13px 16px;margin-top:18px;font-size:14px;color:var(--sand-dim);
+}
+.hidden{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .fade{animation:fade .34s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="bar">
+    <div class="brand">Golf Trip Wrapped</div>
+    <div class="spacer"></div>
+    <label for="who" style="font-size:14px;color:var(--sand-dim)">Player</label>
+    <select id="who" aria-label="Choose a player"></select>
+    <label for="fromDate" style="font-size:14px;color:var(--sand-dim)">Dates</label>
+    <input type="date" id="fromDate" aria-label="Trip start date">
+    <span style="color:var(--sand-dim)">to</span>
+    <input type="date" id="toDate" aria-label="Trip end date">
+    <button class="btn small" id="applyDates">Apply</button>
+    <button class="btn small" id="allDates" title="Every round in the database">All rounds</button>
+    <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
+  </div>
+
+  <div id="setup" class="msg hidden">
+    <h3>Add your Supabase keys to go live</h3>
+    <p>Open this file in a text editor and fill in <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code>
+       at the top of the script, then reload. Both are in your Supabase dashboard under
+       Project Settings → API. Until then the page runs on a saved copy of the trip data.</p>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="head">
+      <div>
+        <h1 id="pName"></h1>
+        <div class="sub" id="pMeta"></div>
+        <div class="sub" id="pMates" style="margin-top:6px"></div>
+      </div>
+      <div class="totals">
+        <div class="tot"><div class="n" id="tStrokes"></div><div class="k">strokes</div></div>
+        <div class="tot"><div class="n sun" id="tPar"></div><div class="k">to par</div></div>
+      </div>
+    </div>
+
+    <div class="banner hidden" id="noHoles"></div>
+
+    <div id="holeSections">
+    <section>
+      <h2>The scorecard</h2>
+      <div class="cardscroll">
+        <table class="sc"><thead id="scHead"></thead><tbody id="scBody"></tbody></table>
+      </div>
+      <div class="key">
+        <span><i class="mark b">3</i> birdie</span>
+        <span><i class="mark e">2</i> eagle</span>
+        <span><i class="mark g">5</i> bogey</span>
+        <span><i class="mark d">6</i> double or worse</span>
+        <span><span style="color:var(--sun)">4<sup style="font-size:10px">?</sup></span> par worked out, but another layout fits too</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>How the holes went</h2>
+      <div class="break" id="break"></div>
+    </section>
+
+    <section>
+      <h2>Where you ranked</h2>
+      <div class="ranks" id="ranks"></div>
+      <p class="note" id="rankNote"></p>
+    </section>
+
+    <section>
+      <h2>Streak and nemesis</h2>
+      <div class="two">
+        <div>
+          <div class="big gr" id="stStreak">—</div>
+          <div class="cap" id="stStreakCap"></div>
+        </div>
+        <div>
+          <div class="big sun" id="stNem">—</div>
+          <div class="cap" id="stNemCap"></div>
+        </div>
+      </div>
+    </section>
+
+    </div><!-- /holeSections -->
+
+    <section>
+      <h2>Import an 18Birdies archive</h2>
+      <div class="imp">
+        <div class="improw">
+          <input type="file" id="file" accept="application/json,.json" style="display:none">
+          <button class="btn" id="pick">Choose archive file</button>
+          <span id="fname" style="font-size:14px;color:var(--sand-dim)"></span>
+        </div>
+        <p class="hint">Export your data from 18Birdies and drop the JSON archive here. The
+           archive records a score for every hole, plus fairway, green and putt totals for each
+           round. It carries no par, so the database works out each course's pars from the scores
+           themselves and puts the rounds on the scorecard. Nobody has to type them in.</p>
+        <div class="impout" id="impout"></div>
+      </div>
+
+      <div id="uploadsWrap" class="hidden">
+        <h3 class="sub3">Uploaded files</h3>
+        <div class="cardscroll">
+          <table class="rt">
+            <thead><tr>
+              <th>File</th><th>Player</th><th>Uploaded</th><th>Rounds</th>
+              <th>On the scorecard</th><th></th>
+            </tr></thead>
+            <tbody id="uploadsBody"></tbody>
+          </table>
+        </div>
+        <p class="note">Removing a file deletes the rounds that came out of it and nothing else.
+           Courses and any pars entered for them stay, because other players' rounds use them.</p>
+      </div>
+    </section>
+
+    <section id="layoutWrap" class="hidden">
+      <h2>Course pars</h2>
+      <p class="hint" style="max-width:68ch;margin-bottom:16px">
+        18Birdies never exports par, so the database works it out. Every round records its
+        total par, how many holes had a fairway (the non-par-3s), and how many birdies, pars,
+        bogeys and doubles were made. The database lists every par layout that reproduces
+        those counts for every round played at the course. With enough rounds only one
+        layout fits. When several fit, they still give every round the same score and the
+        same birdie, par and bogey counts; they differ only on which holes are which, and
+        those holes are marked <span style="color:var(--sun)">?</span> on the scorecard.</p>
+      <p class="note" id="autoMsg" style="margin:0 0 14px"></p>
+      <div class="cardscroll">
+        <table class="rt">
+          <thead><tr>
+            <th>Course</th><th>How it was found</th><th>Par</th><th>Holes</th><th>Rounds scored</th><th></th>
+          </tr></thead>
+          <tbody id="layoutBody"></tbody>
+        </table>
+      </div>
+      <div id="parEditor" class="imp hidden" style="margin-top:18px">
+        <div class="improw" style="justify-content:space-between">
+          <strong id="parCourse"></strong>
+          <span id="parTotal" class="sub"></span>
+        </div>
+        <div class="pargrid" id="parGrid"></div>
+        <div class="improw" style="margin-top:16px">
+          <button class="btn" id="parInfer">Show what the scores say</button>
+          <button class="btn" id="parSave">Save these pars</button>
+          <button class="btn small" id="parCancel">Cancel</button>
+          <span id="parMsg" style="font-size:14px;color:var(--sand-dim)"></span>
+        </div>
+        <p class="note">Only needed to correct a course you know. Saved pars are kept and
+           never replaced automatically.</p>
+      </div>
+    </section>
+
+    <section id="importedWrap" class="hidden">
+      <h2>Imported rounds</h2>
+      <div class="cardscroll">
+        <table class="rt">
+          <thead><tr>
+            <th>Course</th><th>Date</th><th>Holes</th><th>Score</th>
+            <th>To par</th><th>Fairways</th><th>Greens</th><th>Putts</th>
+          </tr></thead>
+          <tbody id="importedBody"></tbody>
+        </table>
+      </div>
+      <p class="note" id="importedNote"></p>
+    </section>
+
+    <section>
+      <h2>Trip superlatives</h2>
+      <div class="awards" id="awards"></div>
+      <p class="note">Ranked across everyone who played these rounds. Yours are marked.</p>
+    </section>
+
+    <section>
+      <h2>The field</h2>
+      <div class="cardscroll">
+      <table class="field">
+        <thead><tr>
+          <th>#</th><th>Player</th><th>Avg</th><th>Fairways</th>
+          <th>Greens</th><th>Scramble</th><th>Putts</th><th>Birdies</th>
+        </tr></thead>
+        <tbody id="fieldBody"></tbody>
+      </table>
+      </div>
+      <p class="note" id="fieldNote"></p>
+    </section>
+  </div>
+
+  <div id="failure" class="msg hidden">
+    <h3 id="failTitle">Could not reach Supabase</h3>
+    <p id="failText"></p>
+  </div>
+
+</div>
+<script>
+const SAMPLE = {"start":"2026-08-14","end":"2026-08-17","players":[{"user_id":1,"player":"Mark Whisenant","handicap_index":"5.6"},{"user_id":14,"player":"Tyler Brannen","handicap_index":"12.1"},{"user_id":15,"player":"Jack Oyler","handicap_index":"4.7"},{"user_id":16,"player":"Carter Dunn","handicap_index":"16.3"},{"user_id":17,"player":"Brady Linford","handicap_index":"9.8"},{"user_id":18,"player":"Spencer Hadlock","handicap_index":"20.6"},{"user_id":19,"player":"Nate Kingsley","handicap_index":"6.2"},{"user_id":20,"player":"Devin Archuleta","handicap_index":"14.5"},{"user_id":21,"player":"Cole Rasmussen","handicap_index":"11.0"},{"user_id":22,"player":"Gavin Petersen","handicap_index":"18.9"},{"user_id":23,"player":"Owen Thackeray","handicap_index":"2.9"},{"user_id":24,"player":"Riley Munson","handicap_index":"23.4"}],"summary":{"1":{"rounds_played":4,"holes_played":72,"total_strokes":320,"score_to_par":32,"eagles":0,"birdies":4,"pars":36,"bogeys":28,"doubles_or_worse":4,"fairway_pct":"60.0","gir_pct":"65.3","scramble_pct":"60.0","putts_per_round":"36.8"},"14":{"rounds_played":3,"holes_played":54,"total_strokes":254,"score_to_par":38,"eagles":0,"birdies":1,"pars":20,"bogeys":28,"doubles_or_worse":5,"fairway_pct":"56.1","gir_pct":"37.0","scramble_pct":"14.7","putts_per_round":"32.3"},"15":{"rounds_played":4,"holes_played":72,"total_strokes":308,"score_to_par":20,"eagles":0,"birdies":11,"pars":41,"bogeys":10,"doubles_or_worse":10,"fairway_pct":"61.8","gir_pct":"58.3","scramble_pct":"40.0","putts_per_round":"30.3"},"16":{"rounds_played":4,"holes_played":72,"total_strokes":379,"score_to_par":91,"eagles":0,"birdies":4,"pars":12,"bogeys":26,"doubles_or_worse":30,"fairway_pct":"41.8","gir_pct":"23.6","scramble_pct":"5.5","putts_per_round":"34.0"},"17":{"rounds_played":4,"holes_played":72,"total_strokes":359,"score_to_par":71,"eagles":0,"birdies":4,"pars":22,"bogeys":22,"doubles_or_worse":24,"fairway_pct":"54.5","gir_pct":"31.9","scramble_pct":"12.2","putts_per_round":"33.5"},"18":{"rounds_played":4,"holes_played":72,"total_strokes":385,"score_to_par":97,"eagles":0,"birdies":3,"pars":15,"bogeys":19,"doubles_or_worse":35,"fairway_pct":"25.5","gir_pct":"12.5","scramble_pct":"15.9","putts_per_round":"34.5"},"19":{"rounds_played":4,"holes_played":72,"total_strokes":339,"score_to_par":51,"eagles":0,"birdies":6,"pars":25,"bogeys":26,"doubles_or_worse":15,"fairway_pct":"60.0","gir_pct":"34.7","scramble_pct":"19.1","putts_per_round":"33.0"},"20":{"rounds_played":4,"holes_played":72,"total_strokes":350,"score_to_par":62,"eagles":0,"birdies":4,"pars":22,"bogeys":30,"doubles_or_worse":16,"fairway_pct":"54.5","gir_pct":"26.4","scramble_pct":"13.2","putts_per_round":"31.3"},"21":{"rounds_played":4,"holes_played":72,"total_strokes":349,"score_to_par":61,"eagles":0,"birdies":7,"pars":25,"bogeys":20,"doubles_or_worse":20,"fairway_pct":"49.1","gir_pct":"33.3","scramble_pct":"16.7","putts_per_round":"31.3"},"22":{"rounds_played":3,"holes_played":54,"total_strokes":270,"score_to_par":54,"eagles":0,"birdies":7,"pars":13,"bogeys":15,"doubles_or_worse":19,"fairway_pct":"31.7","gir_pct":"24.1","scramble_pct":"17.1","putts_per_round":"30.7"},"23":{"rounds_played":4,"holes_played":72,"total_strokes":315,"score_to_par":27,"eagles":0,"birdies":13,"pars":34,"bogeys":12,"doubles_or_worse":13,"fairway_pct":"76.4","gir_pct":"54.2","scramble_pct":"33.3","putts_per_round":"31.5"},"24":{"rounds_played":4,"holes_played":72,"total_strokes":398,"score_to_par":110,"eagles":0,"birdies":1,"pars":8,"bogeys":28,"doubles_or_worse":35,"fairway_pct":"30.9","gir_pct":"9.7","scramble_pct":"4.6","putts_per_round":"34.8"}},"streak":{"1":{"streak_length":9,"started_on":"2026-08-16","ended_on":"2026-08-17","started_hole":13,"ended_hole":3,"courses":"Copper Rock Golf Course, Sunbrook Golf Club"},"14":{"streak_length":4,"started_on":"2026-08-16","ended_on":"2026-08-17","started_hole":18,"ended_hole":3,"courses":"Copper Rock Golf Course, Sunbrook Golf Club"},"15":{"streak_length":12,"started_on":"2026-08-17","ended_on":"2026-08-17","started_hole":7,"ended_hole":18,"courses":"Sunbrook Golf Club"},"16":{"streak_length":2,"started_on":"2026-08-15","ended_on":"2026-08-15","started_hole":6,"ended_hole":7,"courses":"The Ledges of St George"},"17":{"streak_length":2,"started_on":"2026-08-14","ended_on":"2026-08-14","started_hole":15,"ended_hole":16,"courses":"Coral Canyon Golf Course"},"18":{"streak_length":3,"started_on":"2026-08-15","ended_on":"2026-08-15","started_hole":12,"ended_hole":14,"courses":"The Ledges of St George"},"19":{"streak_length":5,"started_on":"2026-08-16","ended_on":"2026-08-16","started_hole":8,"ended_hole":12,"courses":"Copper Rock Golf Course"},"20":{"streak_length":3,"started_on":"2026-08-14","ended_on":"2026-08-14","started_hole":3,"ended_hole":5,"courses":"Coral Canyon Golf Course"},"21":{"streak_length":6,"started_on":"2026-08-15","ended_on":"2026-08-15","started_hole":1,"ended_hole":6,"courses":"The Ledges of St George"},"22":{"streak_length":2,"started_on":"2026-08-14","ended_on":"2026-08-14","started_hole":2,"ended_hole":3,"courses":"Coral Canyon Golf Course"},"23":{"streak_length":9,"started_on":"2026-08-14","ended_on":"2026-08-14","started_hole":3,"ended_hole":11,"courses":"Coral Canyon Golf Course"},"24":{"streak_length":2,"started_on":"2026-08-14","ended_on":"2026-08-14","started_hole":17,"ended_hole":18,"courses":"Coral Canyon Golf Course"}},"nemesis":{"1":{"course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"times_played":1,"avg_to_par":"2.00","worst_score":7},"14":{"course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"times_played":1,"avg_to_par":"3.00","worst_score":7},"15":{"course_name":"The Ledges of St George","hole_number":17,"par":4,"times_played":1,"avg_to_par":"3.00","worst_score":7},"16":{"course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"times_played":1,"avg_to_par":"4.00","worst_score":7},"17":{"course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"times_played":1,"avg_to_par":"3.00","worst_score":8},"18":{"course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"times_played":1,"avg_to_par":"4.00","worst_score":8},"19":{"course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"times_played":1,"avg_to_par":"3.00","worst_score":6},"20":{"course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"times_played":1,"avg_to_par":"3.00","worst_score":8},"21":{"course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"times_played":1,"avg_to_par":"4.00","worst_score":8},"22":{"course_name":"The Ledges of St George","hole_number":16,"par":4,"times_played":1,"avg_to_par":"4.00","worst_score":8},"23":{"course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"times_played":1,"avg_to_par":"3.00","worst_score":7},"24":{"course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"times_played":1,"avg_to_par":"4.00","worst_score":9}},"mates":{"1":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"14":[{"user_id":17,"player":"Brady Linford","rounds_together":3},{"user_id":16,"player":"Carter Dunn","rounds_together":3},{"user_id":21,"player":"Cole Rasmussen","rounds_together":3},{"user_id":20,"player":"Devin Archuleta","rounds_together":3},{"user_id":15,"player":"Jack Oyler","rounds_together":3},{"user_id":1,"player":"Mark Whisenant","rounds_together":3},{"user_id":19,"player":"Nate Kingsley","rounds_together":3},{"user_id":23,"player":"Owen Thackeray","rounds_together":3},{"user_id":24,"player":"Riley Munson","rounds_together":3},{"user_id":18,"player":"Spencer Hadlock","rounds_together":3},{"user_id":22,"player":"Gavin Petersen","rounds_together":2}],"15":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"16":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"17":[{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"18":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"19":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"20":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"21":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"22":[{"user_id":17,"player":"Brady Linford","rounds_together":3},{"user_id":16,"player":"Carter Dunn","rounds_together":3},{"user_id":21,"player":"Cole Rasmussen","rounds_together":3},{"user_id":20,"player":"Devin Archuleta","rounds_together":3},{"user_id":15,"player":"Jack Oyler","rounds_together":3},{"user_id":1,"player":"Mark Whisenant","rounds_together":3},{"user_id":19,"player":"Nate Kingsley","rounds_together":3},{"user_id":23,"player":"Owen Thackeray","rounds_together":3},{"user_id":24,"player":"Riley Munson","rounds_together":3},{"user_id":18,"player":"Spencer Hadlock","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":2}],"23":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":24,"player":"Riley Munson","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}],"24":[{"user_id":17,"player":"Brady Linford","rounds_together":4},{"user_id":16,"player":"Carter Dunn","rounds_together":4},{"user_id":21,"player":"Cole Rasmussen","rounds_together":4},{"user_id":20,"player":"Devin Archuleta","rounds_together":4},{"user_id":15,"player":"Jack Oyler","rounds_together":4},{"user_id":1,"player":"Mark Whisenant","rounds_together":4},{"user_id":19,"player":"Nate Kingsley","rounds_together":4},{"user_id":23,"player":"Owen Thackeray","rounds_together":4},{"user_id":18,"player":"Spencer Hadlock","rounds_together":4},{"user_id":22,"player":"Gavin Petersen","rounds_together":3},{"user_id":14,"player":"Tyler Brannen","rounds_together":3}]},"ranks":[{"user_id":15,"player":"Jack Oyler","rounds_played":4,"avg_score":"77.0","fairway_pct":"61.8","gir_pct":"58.3","scramble_pct":"40.0","putts_per_round":"30.3","birdies":11,"penalties":3,"rank_score":1,"rank_fairway":2,"rank_gir":2,"rank_scramble":2,"rank_putts":1,"field_size":12},{"user_id":23,"player":"Owen Thackeray","rounds_played":4,"avg_score":"78.8","fairway_pct":"76.4","gir_pct":"54.2","scramble_pct":"33.3","putts_per_round":"31.5","birdies":13,"penalties":2,"rank_score":2,"rank_fairway":1,"rank_gir":3,"rank_scramble":3,"rank_putts":5,"field_size":12},{"user_id":1,"player":"Mark Whisenant","rounds_played":4,"avg_score":"80.0","fairway_pct":"60.0","gir_pct":"65.3","scramble_pct":"60.0","putts_per_round":"36.8","birdies":4,"penalties":0,"rank_score":3,"rank_fairway":3,"rank_gir":1,"rank_scramble":1,"rank_putts":12,"field_size":12},{"user_id":14,"player":"Tyler Brannen","rounds_played":3,"avg_score":"84.7","fairway_pct":"56.1","gir_pct":"37.0","scramble_pct":"14.7","putts_per_round":"32.3","birdies":1,"penalties":6,"rank_score":4,"rank_fairway":5,"rank_gir":4,"rank_scramble":8,"rank_putts":6,"field_size":12},{"user_id":19,"player":"Nate Kingsley","rounds_played":4,"avg_score":"84.8","fairway_pct":"60.0","gir_pct":"34.7","scramble_pct":"19.1","putts_per_round":"33.0","birdies":6,"penalties":2,"rank_score":5,"rank_fairway":3,"rank_gir":5,"rank_scramble":4,"rank_putts":7,"field_size":12},{"user_id":21,"player":"Cole Rasmussen","rounds_played":4,"avg_score":"87.3","fairway_pct":"49.1","gir_pct":"33.3","scramble_pct":"16.7","putts_per_round":"31.3","birdies":7,"penalties":9,"rank_score":6,"rank_fairway":8,"rank_gir":6,"rank_scramble":6,"rank_putts":3,"field_size":12},{"user_id":20,"player":"Devin Archuleta","rounds_played":4,"avg_score":"87.5","fairway_pct":"54.5","gir_pct":"26.4","scramble_pct":"13.2","putts_per_round":"31.3","birdies":4,"penalties":4,"rank_score":7,"rank_fairway":6,"rank_gir":8,"rank_scramble":9,"rank_putts":3,"field_size":12},{"user_id":17,"player":"Brady Linford","rounds_played":4,"avg_score":"89.8","fairway_pct":"54.5","gir_pct":"31.9","scramble_pct":"12.2","putts_per_round":"33.5","birdies":4,"penalties":6,"rank_score":8,"rank_fairway":6,"rank_gir":7,"rank_scramble":10,"rank_putts":8,"field_size":12},{"user_id":22,"player":"Gavin Petersen","rounds_played":3,"avg_score":"90.0","fairway_pct":"31.7","gir_pct":"24.1","scramble_pct":"17.1","putts_per_round":"30.7","birdies":7,"penalties":5,"rank_score":9,"rank_fairway":10,"rank_gir":9,"rank_scramble":5,"rank_putts":2,"field_size":12},{"user_id":16,"player":"Carter Dunn","rounds_played":4,"avg_score":"94.8","fairway_pct":"41.8","gir_pct":"23.6","scramble_pct":"5.5","putts_per_round":"34.0","birdies":4,"penalties":6,"rank_score":10,"rank_fairway":9,"rank_gir":10,"rank_scramble":11,"rank_putts":9,"field_size":12},{"user_id":18,"player":"Spencer Hadlock","rounds_played":4,"avg_score":"96.3","fairway_pct":"25.5","gir_pct":"12.5","scramble_pct":"15.9","putts_per_round":"34.5","birdies":3,"penalties":12,"rank_score":11,"rank_fairway":12,"rank_gir":11,"rank_scramble":7,"rank_putts":10,"field_size":12},{"user_id":24,"player":"Riley Munson","rounds_played":4,"avg_score":"99.5","fairway_pct":"30.9","gir_pct":"9.7","scramble_pct":"4.6","putts_per_round":"34.8","birdies":1,"penalties":5,"rank_score":12,"rank_fairway":11,"rank_gir":12,"rank_scramble":12,"rank_putts":11,"field_size":12}],"awards":[{"sort_order":1,"award":"Fairway Finder","subtitle":"best driving accuracy","winner":"Owen Thackeray","value":"76.4%","detail":"42 of 55 fairways"},{"sort_order":2,"award":"Flat Stick","subtitle":"fewest putts per green hit","winner":"Gavin Petersen","value":"1.54","detail":"20 putts on 13 greens in regulation"},{"sort_order":3,"award":"Houdini","subtitle":"best scrambling","winner":"Mark Whisenant","value":"60.0%","detail":"saved 15 of 25 missed greens"},{"sort_order":4,"award":"Beach Bum","subtitle":"most bunker shots","winner":"Carter Dunn","value":"18","detail":"spread across 14 holes"},{"sort_order":5,"award":"Sandman","subtitle":"best sand save rate","winner":"Cole Rasmussen","value":"80.0%","detail":"4 saves from 5 bunkers"},{"sort_order":6,"award":"Ball Donor","subtitle":"most penalty strokes","winner":"Spencer Hadlock","value":"12","detail":"over 4 rounds"},{"sort_order":7,"award":"Birdie Machine","subtitle":"most birdies or better","winner":"Owen Thackeray","value":"13","detail":"in 4 rounds"},{"sort_order":8,"award":"Most Improved","subtitle":"first round to last","winner":"Mark Whisenant","value":"6 shots better","detail":"from +12 to +6"}],"holes":[{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":4,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":7,"to_par":2},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":6,"to_par":1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":6,"to_par":2},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":6,"to_par":1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":3,"to_par":-1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":3,"to_par":-1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":4,"to_par":-1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":6,"to_par":1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":6,"to_par":1},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":4,"to_par":-1},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":6,"to_par":1},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":3,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":1,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":3,"to_par":0},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":7,"to_par":2},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":4,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":4,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":3,"to_par":0},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":6,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":3,"to_par":-1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":5,"to_par":0},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":5,"to_par":2},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":6,"to_par":1},{"user_id":14,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":6,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":5,"to_par":0},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":4,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":3,"to_par":0},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":6,"to_par":2},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":7,"to_par":3},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":6,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":3,"to_par":0},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":4,"to_par":1},{"user_id":14,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":5,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":6,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":6,"to_par":1},{"user_id":14,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":3,"to_par":0},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":6,"to_par":1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":2,"to_par":-1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":2,"to_par":-1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":3,"to_par":0},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":4,"to_par":-1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":5,"to_par":1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":5,"to_par":2},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":3,"to_par":-1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":3,"to_par":-1},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":5,"to_par":2},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":4,"to_par":-1},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":2,"to_par":-1},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":2,"to_par":-1},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":4,"to_par":-1},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":6,"to_par":2},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":3,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":7,"to_par":3},{"user_id":15,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":7,"to_par":2},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":5,"to_par":1},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":5,"to_par":2},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":2,"to_par":-1},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":3,"to_par":0},{"user_id":15,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":3,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":4,"to_par":-1},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":3,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":15,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":3,"to_par":0},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":7,"to_par":2},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":5,"to_par":2},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":4,"to_par":-1},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":7,"to_par":3},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":6,"to_par":1},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":7,"to_par":3},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":6,"to_par":3},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":6,"to_par":1},{"user_id":16,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":8,"to_par":3},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":5,"to_par":0},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":3,"to_par":-1},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":4,"to_par":-1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":5,"to_par":2},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":8,"to_par":3},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":7,"to_par":4},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":3,"to_par":0},{"user_id":16,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":6,"to_par":1},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":4,"to_par":-1},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":5,"to_par":0},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":7,"to_par":4},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":7,"to_par":2},{"user_id":16,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":6,"to_par":3},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":6,"to_par":1},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":7,"to_par":3},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":3,"to_par":0},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":3,"to_par":-1},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":3,"to_par":0},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":2,"to_par":-1},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":7,"to_par":3},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":3,"to_par":0},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":5,"to_par":0},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":8,"to_par":3},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":3,"to_par":-1},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":3,"to_par":-1},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":3,"to_par":0},{"user_id":17,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":8,"to_par":3},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":5,"to_par":0},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":5,"to_par":1},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":7,"to_par":2},{"user_id":17,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":4,"to_par":1},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":5,"to_par":0},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":4,"to_par":1},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":6,"to_par":3},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":5,"to_par":0},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":6,"to_par":1},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":7,"to_par":3},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":7,"to_par":3},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":3,"to_par":0},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":4,"to_par":1},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":18,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":2,"to_par":-1},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":6,"to_par":3},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":6,"to_par":1},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":5,"to_par":0},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":3,"to_par":-1},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":6,"to_par":1},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":4,"to_par":0},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":2,"to_par":-1},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":5,"to_par":1},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":8,"to_par":4},{"user_id":18,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":7,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":3,"to_par":0},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":6,"to_par":3},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":6,"to_par":1},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":5,"to_par":2},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":7,"to_par":3},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":4,"to_par":1},{"user_id":18,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":6,"to_par":1},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":4,"to_par":0},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":7,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":8,"to_par":3},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":8,"to_par":4},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":6,"to_par":1},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":5,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":6,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":7,"to_par":2},{"user_id":18,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":4,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":6,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":4,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":5,"to_par":2},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":6,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":5,"to_par":2},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":4,"to_par":1},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":3,"to_par":0},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":5,"to_par":2},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":6,"to_par":2},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":3,"to_par":-1},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":2,"to_par":-1},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":7,"to_par":2},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":4,"to_par":1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":2,"to_par":-1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":4,"to_par":-1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":6,"to_par":3},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":5,"to_par":2},{"user_id":19,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":6,"to_par":1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":4,"to_par":1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":7,"to_par":2},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":2,"to_par":-1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":3,"to_par":-1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":19,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":5,"to_par":2},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":4,"to_par":1},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":3,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":5,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":6,"to_par":2},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":3,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":4,"to_par":1},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":3,"to_par":0},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":2,"to_par":-1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":7,"to_par":2},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":3,"to_par":-1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":4,"to_par":1},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":6,"to_par":2},{"user_id":20,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":7,"to_par":3},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":4,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":5,"to_par":2},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":7,"to_par":2},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":2,"to_par":-1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":4,"to_par":1},{"user_id":20,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":8,"to_par":3},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":5,"to_par":1},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":7,"to_par":2},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":4,"to_par":1},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":6,"to_par":1},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":7,"to_par":3},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":3,"to_par":-1},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":7,"to_par":2},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":6,"to_par":3},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":20,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":4,"to_par":1},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":7,"to_par":2},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":3,"to_par":0},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":6,"to_par":1},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":5,"to_par":0},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":7,"to_par":3},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":2,"to_par":-1},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":3,"to_par":0},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":21,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":6,"to_par":1},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":3,"to_par":0},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":2,"to_par":-1},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":4,"to_par":-1},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":3,"to_par":0},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":4,"to_par":-1},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":4,"to_par":1},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":5,"to_par":0},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":7,"to_par":3},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":4,"to_par":1},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":2,"to_par":-1},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":7,"to_par":3},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":3,"to_par":-1},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":7,"to_par":2},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":4,"to_par":1},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":6,"to_par":3},{"user_id":21,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":6,"to_par":2},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":6,"to_par":1},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":7,"to_par":3},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":6,"to_par":1},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":6,"to_par":3},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":8,"to_par":4},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":4,"to_par":-1},{"user_id":21,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":3,"to_par":0},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":6,"to_par":1},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":2,"to_par":-1},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":8,"to_par":3},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":7,"to_par":2},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":3,"to_par":0},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":8,"to_par":3},{"user_id":22,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":4,"to_par":-1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":5,"to_par":2},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":5,"to_par":2},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":4,"to_par":-1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":2,"to_par":-1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":6,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":6,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":7,"to_par":3},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":3,"to_par":0},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":8,"to_par":4},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":6,"to_par":1},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":4,"to_par":-1},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":7,"to_par":2},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":4,"to_par":0},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":6,"to_par":3},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":3,"to_par":0},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":3,"to_par":-1},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":7,"to_par":3},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":4,"to_par":-1},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":6,"to_par":3},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":6,"to_par":2},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":3,"to_par":0},{"user_id":22,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":7,"to_par":2},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":4,"to_par":1},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":3,"to_par":-1},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":6,"to_par":3},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":3,"to_par":-1},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":4,"to_par":-1},{"user_id":23,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":2,"to_par":-1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":6,"to_par":1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":3,"to_par":-1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":6,"to_par":2},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":3,"to_par":-1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":3,"to_par":-1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":2,"to_par":-1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":4,"to_par":-1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":6,"to_par":1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":7,"to_par":3},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":6,"to_par":2},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":4,"to_par":-1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":3,"to_par":-1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":4,"to_par":1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":7,"to_par":2},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":2,"to_par":-1},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":7,"to_par":2},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":3,"to_par":-1},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":6,"to_par":2},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":3,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":5,"to_par":2},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":6,"to_par":2},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":23,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":3,"to_par":0},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":1,"par":5,"strokes":7,"to_par":2},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":2,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":3,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":4,"par":3,"strokes":4,"to_par":1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":5,"par":4,"strokes":3,"to_par":-1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":6,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":7,"par":5,"strokes":6,"to_par":1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":8,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":9,"par":5,"strokes":6,"to_par":1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":11,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":12,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":13,"par":4,"strokes":7,"to_par":3},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":14,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":15,"par":3,"strokes":6,"to_par":3},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":17,"par":5,"strokes":5,"to_par":0},{"user_id":24,"round_date":"2026-08-14","course_name":"Coral Canyon Golf Course","hole_number":18,"par":5,"strokes":5,"to_par":0},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":1,"par":3,"strokes":4,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":2,"par":3,"strokes":4,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":3,"par":5,"strokes":6,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":4,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":5,"par":4,"strokes":8,"to_par":4},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":6,"par":5,"strokes":8,"to_par":3},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":7,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":8,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":9,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":10,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":11,"par":5,"strokes":6,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":12,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":13,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":14,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":15,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":17,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-15","course_name":"The Ledges of St George","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":1,"par":5,"strokes":6,"to_par":1},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":2,"par":5,"strokes":7,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":3,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":4,"par":4,"strokes":7,"to_par":3},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":7,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":9,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":11,"par":4,"strokes":7,"to_par":3},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":12,"par":5,"strokes":7,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":13,"par":4,"strokes":7,"to_par":3},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":14,"par":4,"strokes":7,"to_par":3},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":15,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":16,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":17,"par":3,"strokes":5,"to_par":2},{"user_id":24,"round_date":"2026-08-16","course_name":"Copper Rock Golf Course","hole_number":18,"par":5,"strokes":7,"to_par":2},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":1,"par":4,"strokes":4,"to_par":0},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":2,"par":5,"strokes":9,"to_par":4},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":3,"par":3,"strokes":3,"to_par":0},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":4,"par":5,"strokes":5,"to_par":0},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":5,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":6,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":7,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":8,"par":3,"strokes":4,"to_par":1},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":9,"par":4,"strokes":7,"to_par":3},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":10,"par":4,"strokes":5,"to_par":1},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":11,"par":5,"strokes":6,"to_par":1},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":12,"par":3,"strokes":4,"to_par":1},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":13,"par":4,"strokes":4,"to_par":0},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":14,"par":4,"strokes":7,"to_par":3},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":15,"par":4,"strokes":6,"to_par":2},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":16,"par":4,"strokes":4,"to_par":0},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":17,"par":5,"strokes":6,"to_par":1},{"user_id":24,"round_date":"2026-08-17","course_name":"Sunbrook Golf Club","hole_number":18,"par":3,"strokes":3,"to_par":0}]};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* =====================================================================
+   CONFIG — paste your two values between the quotes, then reload.
+   Supabase dashboard → Project Settings → API
+     SUPABASE_URL       "Project URL"
+     SUPABASE_ANON_KEY  the "anon public" key (safe to put in a page)
+   Leave them empty and the page runs on the saved copy of the data
+   embedded below, so it always has something to show.
+   ===================================================================== */
+const SUPABASE_URL      = "https://koshsyzgzosclivxsfte.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_lapZNIDKMuwU1mRdpc9r8w_UZVAWEfo";
+
+// Starting window: the St. George trip. The date pickers in the top
+// bar overwrite these, so any stretch of rounds can be wrapped.
+let TRIP_START = "2026-08-14";
+let TRIP_END   = "2026-08-17";
+
+/* ------------------------------------------------------------------ */
+const $ = id => document.getElementById(id);
+const num = v => v === null || v === undefined ? null : Number(v);
+const sh  = v => v === null || v === undefined ? "\u2014" : String(v);
+const pct = v => v === null || v === undefined ? "—" : Number(v).toFixed(1) + "%";
+const dec = v => v === null || v === undefined ? "—" : Number(v).toFixed(1);
+const toPar = n => n === null || n === undefined || Number.isNaN(n)
+  ? "\u2014" : (n > 0 ? "+" + n : String(n));
+
+// Anything that came out of the database goes through esc() before it is
+// put into innerHTML. File names and player names arrive from uploaded
+// archives, and there is no login, so they are untrusted text.
+const esc = v => String(v ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// PostgREST returns at most 1000 rows per request on Supabase by default,
+// and truncates silently. Page through anything that can exceed that.
+async function pageAll(makeQuery){
+  const size = 1000, out = [];
+  for(let from = 0; ; from += size){
+    const {data, error} = await makeQuery().range(from, from + size - 1);
+    if(error) throw error;
+    out.push(...data);
+    if(data.length < size) return out;
+  }
+}
+
+const fmtDay = (iso, opts) => new Date(iso + "T12:00:00").toLocaleDateString("en-US", opts);
+
+let live = false, client = null, ranksCache = null, awardsCache = null;
+let holesHasRoundId = null;   // learned on the first v_hole_detail query
+
+function setStatus(kind, text){
+  $("dot").className = "dot" + (kind === "live" ? "" : kind === "sample" ? " sample" : " err");
+  $("statusText").textContent = text;
+}
+
+/* ---------- data access: identical shapes from Supabase or fixtures ---------- */
+const api = {
+  async players(){
+    if(!live) return SAMPLE.players;
+    const {data, error} = await client.from("users")
+      .select("user_id, first_name, last_name, handicap_index").order("user_id");
+    if(error) throw error;
+    return data.map(r => ({user_id:r.user_id, player:r.first_name+" "+r.last_name,
+                           handicap_index:r.handicap_index}));
+  },
+  async rpc(fn, args, fallback){
+    if(!live) return fallback;
+    const {data, error} = await client.rpc(fn, args);
+    if(error) throw error;
+    return data;
+  },
+  async uploads(){
+    if(!live) return [];
+    const {data, error} = await client.from("v_uploads")
+      .select("upload_id, player, file_name, uploaded_at, status, rounds, rounds_with_detail")
+      .order("uploaded_at", {ascending:false});
+    if(error) throw error;
+    return data;
+  },
+  async layouts(){
+    if(!live) return [];
+    const {data, error} = await client.from("v_course_layouts")
+      .select("course_id, course, layout_source, layout_fits, layout_complete, layout_rounds, holes, total_par, unsure_holes, rounds_with_detail")
+      .order("course");
+    if(error) throw error;
+    return data;
+  },
+  async needLayout(){
+    if(!live) return [];
+    const {data, error} = await client.from("v_courses_needing_layout")
+      .select("course_id, course, rounds_waiting, players_waiting, holes_needed")
+      .order("rounds_waiting", {ascending:false});
+    if(error) throw error;
+    return data;
+  },
+  async imported(uid){
+    if(!live) return [];
+    const {data, error} = await client.from("v_imported_rounds")
+      .select("course, round_date, holes_played, total_strokes, score_to_par, fairways_hit, fairway_chances, greens_in_reg, green_chances, putts")
+      .eq("user_id", uid).order("round_date", {ascending:false}).limit(25);
+    if(error) throw error;
+    return data;
+  },
+  async holes(uid){
+    if(!live) return SAMPLE.holes.filter(h => h.user_id === uid);
+    const cols = "user_id, round_date, course_name, hole_number, par, strokes, to_par";
+    // round_id keeps two rounds on the same course on the same day apart
+    // (it happens three times in the real archive). If the view does not
+    // expose round_id, fall back to the old columns rather than failing.
+    if(holesHasRoundId !== false){
+      try{
+        const rows = await pageAll(() => client.from("v_hole_detail")
+          .select("round_id, " + cols).eq("user_id", uid)
+          .gte("round_date", TRIP_START).lte("round_date", TRIP_END)
+          .order("round_date").order("round_id").order("hole_number"));
+        holesHasRoundId = true;
+        return rows;
+      }catch(e){
+        if(e && e.code === "42703"){ holesHasRoundId = false; }
+        else throw e;
+      }
+    }
+    return pageAll(() => client.from("v_hole_detail")
+      .select(cols).eq("user_id", uid)
+      .gte("round_date", TRIP_START).lte("round_date", TRIP_END)
+      .order("round_date").order("hole_number"));
+  }
+};
+
+/* ---------- scorecard ---------- */
+function markClass(tp){
+  if(tp <= -2) return "mark e";
+  if(tp === -1) return "mark b";
+  if(tp === 0)  return "mark";
+  if(tp === 1)  return "mark g";
+  return "mark d";
+}
+
+function drawScorecard(holes, unsure){
+  const head = $("scHead"), body = $("scBody");
+  head.innerHTML = ""; body.innerHTML = "";
+  if(!holes.length){ body.innerHTML = '<tr><td class="lbl">No rounds in this window.</td></tr>'; return; }
+
+  const hr = document.createElement("tr");
+  hr.innerHTML = '<th class="lbl"></th>' +
+    Array.from({length:18}, (_,i) => "<th>"+(i+1)+"</th>").join("") +
+    '<th class="tcol">Tot</th>';
+  head.appendChild(hr);
+
+  // Keyed by round_id when the view provides it. Keying on date + course
+  // alone merges two rounds played at the same course on the same day.
+  const rounds = new Map();
+  for(const h of holes){
+    const k = (h.round_id ?? "") + "|" + h.round_date + "|" + h.course_name;
+    if(!rounds.has(k)) rounds.set(k, {date:h.round_date, course:h.course_name, hs:[]});
+    rounds.get(k).hs.push(h);
+  }
+
+  for(const {date, course, hs} of rounds.values()){
+    const day = fmtDay(date, {month:"short",day:"numeric"});
+    // Each course has its own layout, so par belongs with its own round.
+    // One shared par row would mislabel every other course.
+    const pr = document.createElement("tr");
+    pr.className = "par";
+    pr.innerHTML = '<th class="lbl">'+esc(course)+' <span style="color:var(--sand-dim);font-weight:400">'+day+'</span></th>' +
+      Array.from({length:18}, (_, i) => {
+        const h = hs.find(x => x.hole_number === i + 1);
+        const u = h && unsure && unsure.get(course) && unsure.get(course).has(i + 1);
+        return u ? '<td class="pu" title="Worked out from the scores; another par also fits">' + h.par + '</td>'
+                 : "<td>" + (h ? h.par : "\u00B7") + "</td>";
+      }).join("") +
+      '<td class="tcol">'+hs.reduce((a,h)=>a+h.par,0)+'</td>';
+    body.appendChild(pr);
+
+    const tr = document.createElement("tr");
+    tr.className = "round";
+    const cells = Array.from({length:18}, (_, i) => {
+      const h = hs.find(x => x.hole_number === i + 1);
+      return h ? '<td><i class="'+markClass(h.to_par)+'">'+h.strokes+'</i></td>'
+               : '<td><span style="color:var(--rock-600)">\u00B7</span></td>';
+    }).join("");
+    tr.innerHTML =
+      '<th class="lbl" style="padding-left:14px;font-weight:400;color:var(--sand-dim)">scored</th>' +
+      cells + '<td class="tcol">'+hs.reduce((a,h)=>a+h.strokes,0)+'</td>';
+    body.appendChild(tr);
+  }
+}
+
+/* ---------- sections ---------- */
+function drawBreakdown(s){
+  const cells = [
+    ["eagles", s.eagles], ["birdies", s.birdies], ["pars", s.pars],
+    ["bogeys", s.bogeys], ["doubles +", s.doubles_or_worse]
+  ];
+  $("break").innerHTML = cells.map(([k,v]) =>
+    '<div><div class="n">'+sh(num(v))+'</div><div class="k">'+k+'</div></div>').join("");
+}
+
+function drawRanks(s, row, field){
+  const rows = [
+    ["Fairways hit",     pct(s.fairway_pct),  row && row.rank_fairway],
+    ["Greens in regulation", pct(s.gir_pct),  row && row.rank_gir],
+    ["Scrambling",       pct(s.scramble_pct), row && row.rank_scramble],
+    ["Putts per round",  s.putts_per_round === null ? "\u2014" : dec(s.putts_per_round), row && row.rank_putts]
+  ];
+  $("ranks").innerHTML = rows.map(([name, val, rank]) => {
+    const r = num(rank);
+    const good = r !== null && r <= 3;
+    return '<div class="rk"><span class="name">'+name+'</span>' +
+           '<span class="val">'+val+'</span>' +
+           '<span class="pos'+(good?"":" low")+'">'+
+             (r ? '<b>'+ordinal(r)+'</b> of '+field : '—')+'</span></div>';
+  }).join("");
+}
+
+function ordinal(n){
+  const s = ["th","st","nd","rd"], v = n % 100;
+  return n + (s[(v-20)%10] || s[v] || s[0]);
+}
+
+function drawStreak(st){
+  if(!st || !num(st.streak_length)){
+    $("stStreak").textContent = "—";
+    $("stStreakCap").textContent = "No run of par-or-better holes in this window.";
+    return;
+  }
+  const md = {month:"long",day:"numeric"};
+  const sameDay = st.started_on === st.ended_on;
+  const when = sameDay ? fmtDay(st.started_on, md)
+                       : fmtDay(st.started_on, md) + " to " + fmtDay(st.ended_on, md);
+  $("stStreak").textContent = num(st.streak_length);
+  // A streak can carry from one round into the next, so say where it
+  // started and where it ended rather than implying one round.
+  $("stStreakCap").textContent = sameDay
+    ? "consecutive holes at par or better — holes " + st.started_hole + "–" + st.ended_hole +
+      " at " + st.courses + ", " + when + "."
+    : "consecutive holes at par or better, carried across rounds — from the " +
+      ordinal(Number(st.started_hole)) + " hole to the " + ordinal(Number(st.ended_hole)) +
+      " hole of the next round (" + st.courses + "), " + when + ".";
+}
+
+function drawNemesis(n){
+  if(!n){
+    $("stNem").textContent = "—";
+    $("stNemCap").textContent = "Not enough holes to pick one.";
+    return;
+  }
+  $("stNem").textContent = "No. " + n.hole_number;
+  const avg = Number(n.avg_to_par);
+  $("stNemCap").textContent =
+    "your nemesis hole — the par " + n.par + " at " + n.course_name +
+    ", averaging " + toPar(avg) + " with a worst of " + n.worst_score + ".";
+}
+
+function drawImported(rows){
+  const wrap = $("importedWrap");
+  if(!rows || !rows.length){ wrap.classList.add("hidden"); return; }
+  wrap.classList.remove("hidden");
+  $("importedBody").innerHTML = rows.map(r =>
+    '<tr>' +
+      '<td>'+esc(r.course)+'</td>' +
+      '<td>'+esc(r.round_date)+'</td>' +
+      '<td>'+r.holes_played+'</td>' +
+      '<td>'+r.total_strokes+'</td>' +
+      '<td>'+toPar(Number(r.score_to_par))+'</td>' +
+      '<td>'+(r.fairway_chances ? r.fairways_hit+'/'+r.fairway_chances : '—')+'</td>' +
+      '<td>'+(r.green_chances ? r.greens_in_reg+'/'+r.green_chances : '—')+'</td>' +
+      '<td>'+(r.putts ?? '—')+'</td>' +
+    '</tr>').join("");
+  $("importedNote").textContent =
+    "Round totals straight from the 18Birdies archive, the " + rows.length +
+    " most recent. A round joins the scorecard once the database has worked out its course's pars " +
+    "and its date falls inside the dates at the top of the page.";
+}
+
+function drawUploads(rows){
+  const wrap = $("uploadsWrap");
+  if(!rows || !rows.length){ wrap.classList.add("hidden"); return; }
+  wrap.classList.remove("hidden");
+  $("uploadsBody").innerHTML = rows.map(r => {
+    const when = new Date(r.uploaded_at).toLocaleDateString("en-US",
+      {month:"short", day:"numeric", year:"numeric"});
+    const scored = Number(r.rounds_with_detail) + " of " + Number(r.rounds);
+    return '<tr data-upload="'+r.upload_id+'">' +
+      '<td>'+esc(r.file_name)+'</td>' +
+      '<td>'+esc(r.player)+'</td>' +
+      '<td>'+when+'</td>' +
+      '<td>'+Number(r.rounds)+'</td>' +
+      '<td>'+scored+'</td>' +
+      '<td><button class="xbtn" data-del="'+Number(r.upload_id)+'" ' +
+          'aria-label="Remove '+esc(r.file_name)+'" title="Remove this file and its rounds">' +
+          '\u00D7</button></td>' +
+    '</tr>';
+  }).join("");
+}
+
+// Courses whose last automatic attempt failed, keyed by course_id, so
+// the table can say why a course still has no pars.
+const layoutFailures = new Map();
+
+function howFound(r){
+  const unsure = (r.unsure_holes || []).length;
+  if(r.layout_source === "entered") return "entered by hand";
+  if(r.layout_source !== "inferred") return "set up with the trip data";
+  const rounds = Number(r.layout_rounds) + (Number(r.layout_rounds) === 1 ? " round" : " rounds");
+  if(Number(r.layout_fits) === 1 && r.layout_complete)
+    return "worked out from " + rounds + " — the only layout that fits";
+  if(!r.layout_complete)
+    return "from " + rounds + " — too few to pin down; every hole marked ?";
+  return "from " + rounds + " — " + r.layout_fits + " layouts fit; holes " +
+         r.unsure_holes.join(", ") + " uncertain";
+}
+
+function drawLayouts(layouts, waiting){
+  const wrap = $("layoutWrap");
+  const rows = [];
+  for(const r of layouts || []){
+    const fixed = r.layout_source !== "inferred" && r.layout_source !== "entered";
+    rows.push('<tr>' +
+      '<td>'+esc(r.course)+'</td>' +
+      '<td style="text-align:left">'+esc(howFound(r))+'</td>' +
+      '<td>'+Number(r.total_par)+'</td>' +
+      '<td>'+Number(r.holes)+'</td>' +
+      '<td>'+Number(r.rounds_with_detail)+'</td>' +
+      '<td>'+(fixed ? '' :
+        '<button class="btn small" data-par="'+Number(r.course_id)+'" ' +
+        'data-name="'+esc(r.course)+'" data-holes="'+Number(r.holes)+'">Correct</button>')+'</td>' +
+    '</tr>');
+  }
+  const have = new Set((layouts || []).map(r => r.course_id));
+  for(const w of waiting || []){
+    if(have.has(w.course_id)) continue;
+    const why = layoutFailures.get(w.course_id);
+    rows.push('<tr>' +
+      '<td>'+esc(w.course)+'</td>' +
+      '<td style="text-align:left;color:var(--sand-dim)">'+
+        esc(why ? "not worked out: " + why : "waiting to be worked out")+'</td>' +
+      '<td>—</td>' +
+      '<td>'+Number(w.holes_needed || 18)+'</td>' +
+      '<td>0 of '+Number(w.rounds_waiting)+'</td>' +
+      '<td><button class="btn small" data-par="'+Number(w.course_id)+'" ' +
+        'data-name="'+esc(w.course)+'" data-holes="'+Number(w.holes_needed || 18)+'">Enter</button></td>' +
+    '</tr>');
+  }
+  wrap.classList.toggle("hidden", !rows.length);
+  $("layoutBody").innerHTML = rows.join("");
+}
+
+/* Ask the database to work out pars for every course that has rounds
+   without hole detail. One call per course keeps each request well
+   inside Supabase's statement timeout; the search itself runs in
+   Postgres (infer_course_layout / layout_search). */
+let autoRunning = false;
+async function autoLayouts(){
+  if(!live || autoRunning) return;
+  autoRunning = true;
+  const msg = $("autoMsg");
+  try{
+    const waiting = await api.needLayout();
+    const todo = waiting.filter(w => !layoutFailures.has(w.course_id));
+    if(!todo.length) return;
+    let done = 0, rounds = 0, failed = 0;
+    for(const w of todo){
+      msg.textContent = "Working out pars from the scores… " + (done + 1) + " of " + todo.length +
+                        " (" + w.course + ")";
+      try{
+        const {data, error} = await client.rpc("auto_layout_course", {p_course_id: w.course_id});
+        if(error) throw error;
+        if(data && data.ok) rounds += Number(data.rounds_filled_in) || 0;
+        else { failed++; layoutFailures.set(w.course_id, (data && data.reason) || "no reason given"); }
+      }catch(err){
+        failed++; layoutFailures.set(w.course_id, err.message || String(err));
+      }
+      done++;
+    }
+    msg.textContent = "Worked out pars for " + (done - failed) + " of " + done + " courses; " +
+      rounds + " rounds now have hole-by-hole detail." +
+      (failed ? " " + failed + " could not be worked out (reasons below)." : "") +
+      " Use All rounds at the top to see them on the scorecard.";
+    ranksCache = null; awardsCache = null;
+    await refreshPlayers();
+    await show(Number($("who").value));
+  }finally{
+    autoRunning = false;
+  }
+}
+
+function drawAwards(list, me){
+  if(!list || !list.length){
+    $("awards").innerHTML = '<div class="aw"><div class="sub">No awards for this window.</div></div>';
+    return;
+  }
+  $("awards").innerHTML = list.map(aw => {
+    const mine = aw.winner === me;
+    return '<div class="aw'+(mine?' mine':'')+'">' +
+             '<div class="ttl">'+esc(aw.award)+'</div>' +
+             '<div class="sub">'+esc(aw.subtitle)+'</div>' +
+             '<div class="who">'+esc(aw.winner)+'</div>' +
+             '<div class="val">'+esc(aw.value)+'</div>' +
+             '<div class="det">'+esc(aw.detail)+'</div>' +
+           '</div>';
+  }).join("");
+}
+
+function drawField(field, uid){
+  $("fieldBody").innerHTML = field.map(r =>
+    '<tr'+(r.user_id === uid ? ' class="me"' : '')+'>' +
+      '<td>'+num(r.rank_score)+'</td>' +
+      '<td>'+esc(r.player)+'</td>' +
+      '<td>'+dec(r.avg_score)+'</td>' +
+      '<td>'+pct(r.fairway_pct)+'</td>' +
+      '<td>'+pct(r.gir_pct)+'</td>' +
+      '<td>'+pct(r.scramble_pct)+'</td>' +
+      '<td>'+dec(r.putts_per_round)+'</td>' +
+      '<td>'+num(r.birdies)+'</td>' +
+    '</tr>').join("");
+}
+
+/* ---------- orchestration ---------- */
+async function show(uid){
+  const args = {p_user_id: uid, p_start: TRIP_START, p_end: TRIP_END};
+  const rangeArgs = {p_start: TRIP_START, p_end: TRIP_END};
+
+  const [sumRows, ranks, streakRows, nemRows, mates, holes, imported,
+         uploads, needLayout, awards, layouts] = await Promise.all([
+    api.rpc("wrapped_summary",    args,      [SAMPLE.summary[uid]]),
+    ranksCache ? Promise.resolve(ranksCache)
+               : api.rpc("wrapped_ranks",  rangeArgs, SAMPLE.ranks),
+    api.rpc("longest_par_streak", args,      [SAMPLE.streak[uid]]),
+    api.rpc("nemesis_hole",       args,      [SAMPLE.nemesis[uid]]),
+    api.rpc("trip_players",       args,      SAMPLE.mates[uid]),
+    api.holes(uid),
+    api.imported(uid),
+    api.uploads(),
+    api.needLayout(),
+    awardsCache ? Promise.resolve(awardsCache)
+                : api.rpc("group_superlatives", rangeArgs, SAMPLE.awards),
+    api.layouts()
+  ]);
+  awardsCache = awards;
+  ranksCache = ranks;
+
+  // wrapped_summary can come back empty for a player with no rounds in the
+  // window; an all-null row keeps every draw function on its "—" path.
+  const s = (Array.isArray(sumRows) ? sumRows[0] : sumRows) || {};
+  const streak = Array.isArray(streakRows) ? streakRows[0] : streakRows;
+  const nem = Array.isArray(nemRows) ? nemRows[0] : nemRows;
+  const row = ranks.find(r => r.user_id === uid);
+  const field = num(row && row.field_size) || ranks.length;
+
+  const app = $("app");
+  app.classList.remove("hidden");
+  app.classList.remove("fade"); void app.offsetWidth; app.classList.add("fade");
+
+  // A newly imported player is not in SAMPLE, so the old lookup threw here
+  // and the page showed "Query failed". The dropdown always has the name.
+  const opt = $("who").selectedOptions[0];
+  $("pName").textContent = (row && row.player) || (opt && opt.textContent) || "Player " + uid;
+  const nHoleRounds = num(s.rounds_played) || 0;
+  $("pMeta").textContent = nHoleRounds
+    ? nHoleRounds + " rounds and " + num(s.holes_played) + " holes with hole-by-hole detail."
+    : "No hole-by-hole rounds in this window.";
+
+  // The win condition asks for the other players by name, not a count.
+  $("pMates").textContent = mates.length
+    ? "Played alongside " + mates.map(m => m.player).join(", ") + "."
+    : "Nobody else has rounds on the same course and date in this window.";
+  $("tStrokes").textContent = sh(num(s.total_strokes));
+  $("tPar").textContent = toPar(num(s.score_to_par));
+
+  const hasHoleData = nHoleRounds > 0;
+  $("holeSections").classList.toggle("hidden", !hasHoleData);
+  $("noHoles").classList.toggle("hidden", hasHoleData);
+  if(!hasHoleData){
+    $("noHoles").innerHTML =
+      "<div><strong>No hole-by-hole rounds for this player between " +
+      TRIP_START + " and " + TRIP_END + ".</strong><br>" +
+      "The scorecard, streak, nemesis hole and ranked stats all read per-hole " +
+      "scores against par. Imported rounds join once their course's pars are worked " +
+      "out (see Course pars below); try All rounds at the top to widen the dates.</div>";
+  }
+
+  // Course name -> holes whose par is one of several that fit.
+  const unsure = new Map((layouts || []).map(l => [l.course, new Set(l.unsure_holes || [])]));
+  drawScorecard(holes, unsure);
+  drawBreakdown(s);
+  drawRanks(s, row, field);
+  const span = fmtDay(TRIP_START, {month:"short",day:"numeric",year:"numeric"}) + " to " +
+               fmtDay(TRIP_END,   {month:"short",day:"numeric",year:"numeric"});
+  $("rankNote").textContent =
+    "Ranked against " + field + " players with hole-by-hole rounds from " + span + ".";
+  $("fieldNote").textContent =
+    "Everyone with hole-by-hole rounds from " + span + ". Who played together is worked " +
+    "out by the database from course and date, not stored anywhere.";
+  drawStreak(streak);
+  drawNemesis(nem);
+  drawImported(imported);
+  drawUploads(uploads);
+  drawLayouts(layouts, needLayout);
+  drawAwards(awards, (row && row.player) || $("pName").textContent);
+  drawField(ranks, uid);
+}
+
+async function boot(){
+  if(SUPABASE_URL && SUPABASE_ANON_KEY){
+    try{
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const {count, error} = await client
+        .from("hole_results").select("*", {count:"exact", head:true});
+      if(error) throw error;
+      live = true;
+      setStatus("live", count.toLocaleString() + " hole results, live from Supabase");
+    }catch(err){
+      live = false;
+      setStatus("err", "Supabase unreachable, showing saved data");
+      $("failure").classList.remove("hidden");
+      $("failText").textContent =
+        (err.message || String(err)) +
+        "  Check the URL and anon key, and that the Phase 4 script has been run.";
+    }
+  }else{
+    live = false;
+    $("setup").classList.remove("hidden");
+    setStatus("sample", "Saved data, not connected");
+  }
+
+  let players = await api.players();
+
+  // Connected, but the database handed back nothing. With RLS switched on
+  // and no read policy, Postgres returns an empty set rather than an error,
+  // so this has to be detected rather than caught.
+  if(live && !players.length){
+    live = false;
+    setStatus("err", "Connected, but no rows came back");
+    $("failTitle").textContent = "Supabase answered, but returned no rows";
+    $("failure").classList.remove("hidden");
+    $("failText").textContent =
+      "This is almost always Row Level Security with no read policy: Postgres " +
+      "returns an empty set instead of an error. Run ACC556_Phase4_Fix_Access.sql " +
+      "in the Supabase SQL Editor, then reload this page. Showing the saved copy " +
+      "of the trip in the meantime.";
+    players = SAMPLE.players;
+  }
+
+  const sel = $("who");
+  sel.innerHTML = players.map(p =>
+    '<option value="'+Number(p.user_id)+'">'+esc(p.player)+'</option>').join("");
+  sel.value = String(await firstPlayerWithHoleData(players));
+  sel.addEventListener("change", () => show(Number(sel.value)).catch(showProblem));
+  setupImport();
+  setupDates();
+  setupDelete();
+  setupParEditor();
+  await show(Number(sel.value));
+  autoLayouts().catch(showProblem);
+}
+
+function setupDates(){
+  const from = $("fromDate"), to = $("toDate"), apply = $("applyDates"), all = $("allDates");
+  from.value = TRIP_START;
+  to.value   = TRIP_END;
+
+  if(!live){                       // the saved copy only covers the trip window
+    from.disabled = to.disabled = apply.disabled = all.disabled = true;
+    apply.title = all.title = "Date range needs a live connection";
+    return;
+  }
+
+  // Backfilled rounds keep their real dates, which are mostly outside the
+  // trip. This widens the window so they can be seen on the scorecard.
+  all.addEventListener("click", () => {
+    from.value = "2000-01-01";
+    to.value   = new Date().toISOString().slice(0, 10);
+    apply.click();
+  });
+
+  apply.addEventListener("click", async () => {
+    if(!from.value || !to.value) return;
+    if(from.value > to.value){
+      setStatus("err", "Start date is after the end date");
+      return;
+    }
+    TRIP_START = from.value;
+    TRIP_END   = to.value;
+    ranksCache = null; awardsCache = null;
+    apply.disabled = true;
+    try{
+      await refreshPlayers();
+      await show(Number($("who").value));
+      setStatus("live", "Showing " + TRIP_START + " to " + TRIP_END);
+    }catch(e){ showProblem(e); }
+    finally{ apply.disabled = false; }
+  });
+}
+
+function setupImport(){
+  const pick = $("pick"), file = $("file"), out = $("impout");
+
+  pick.addEventListener("click", () => file.click());
+
+  file.addEventListener("change", async () => {
+    const f = file.files[0];
+    if(!f) return;
+    $("fname").textContent = f.name;
+    out.className = "impout on";
+    out.innerHTML = "Reading " + f.name + "…";
+
+    if(!live){
+      out.innerHTML = '<span class="bad">Not connected to Supabase.</span> ' +
+        'Importing writes to the database, so it needs a live connection.';
+      return;
+    }
+
+    let payload;
+    try{
+      payload = JSON.parse(await f.text());
+    }catch(err){
+      out.innerHTML = '<span class="bad">That file is not valid JSON.</span> ' +
+        'Upload the .json archive from 18Birdies, not a zip or a screenshot.';
+      return;
+    }
+
+    pick.disabled = true;
+    out.innerHTML = "Importing. Large archives take a few seconds…";
+    try{
+      const {data, error} = await client.rpc("import_18birdies",
+        {p_payload: payload, p_file_name: f.name});
+      if(error) throw error;
+
+      if(!data || data.ok !== true){
+        out.innerHTML = '<span class="bad">Import failed.</span> ' +
+          esc((data && data.error) || "No detail returned.") +
+          '<br><span style="color:var(--sand-dim);font-size:13.5px">' +
+          'The attempt was recorded in the uploads table with its error.</span>';
+      }else{
+        const bits = [];
+        bits.push(data.rounds_imported + " rounds imported");
+        if(data.rounds_skipped)  bits.push(data.rounds_skipped + " already on file, skipped");
+        bits.push(data.holes_imported + " hole scores stored");
+        if(data.holes_blank)     bits.push(data.holes_blank + " holes left blank in the archive");
+        if(data.courses_created) bits.push(data.courses_created + " new courses added");
+        out.innerHTML = '<span class="ok">Imported for ' + esc(data.player) + '.</span>' +
+          '<ul><li>' + bits.join("</li><li>") + '</li></ul>';
+        ranksCache = null; awardsCache = null;
+        layoutFailures.clear();          // new rounds may settle a course that failed before
+        await refreshPlayers();
+        await show(Number($("who").value));
+        await autoLayouts();
+      }
+    }catch(err){
+      out.innerHTML = '<span class="bad">Import failed.</span> ' + esc(err.message || String(err));
+    }finally{
+      pick.disabled = false;
+      file.value = "";
+    }
+  });
+}
+
+// Prefer a player with hole-by-hole rounds in the window, so the page
+// does not open on an empty Wrapped. Falls back to the first player.
+async function firstPlayerWithHoleData(players){
+  if(!live) return players[0].user_id;
+  try{
+    const {data, error} = await client.from("v_hole_detail")
+      .select("user_id")
+      .gte("round_date", TRIP_START).lte("round_date", TRIP_END)
+      .limit(400);
+    if(error || !data || !data.length) return players[0].user_id;
+    const withData = new Set(data.map(r => r.user_id));
+    const hit = players.find(p => withData.has(p.user_id));
+    return hit ? hit.user_id : players[0].user_id;
+  }catch(e){ return players[0].user_id; }
+}
+
+async function refreshPlayers(){
+  const players = await api.players();
+  const sel = $("who"), keep = sel.value;
+  sel.innerHTML = players.map(p =>
+    '<option value="'+Number(p.user_id)+'">'+esc(p.player)+'</option>').join("");
+  sel.value = players.some(p => String(p.user_id) === keep) ? keep : String(players[0].user_id);
+}
+
+/* ---------- removing an upload ---------- */
+function setupDelete(){
+  $("uploadsBody").addEventListener("click", async (ev) => {
+    const btn = ev.target.closest("[data-del]");
+    if(!btn) return;
+    const id  = Number(btn.getAttribute("data-del"));
+    const row = btn.closest("tr");
+    const file = row.cells[0].textContent;
+
+    if(!live){
+      alert("Removing an upload changes the database, so it needs a live connection.");
+      return;
+    }
+    if(!confirm("Remove " + file + "?\n\nThe rounds that came from this file are deleted. "
+              + "Nobody else's rounds are touched.")) return;
+
+    btn.disabled = true;
+    try{
+      const {data, error} = await client.rpc("delete_upload", {p_upload_id: id});
+      if(error) throw error;
+      if(!data || data.ok !== true){
+        alert((data && data.error) || "Could not remove that file.");
+        btn.disabled = false;
+        return;
+      }
+      ranksCache = null; awardsCache = null;
+      await refreshPlayers();
+      await show(Number($("who").value));
+      const out = $("impout");
+      out.className = "impout on";
+      out.innerHTML = '<span class="ok">Removed ' + esc(data.file_name) + '.</span><ul>' +
+        '<li>' + data.rounds_removed + ' rounds deleted</li>' +
+        '<li>' + data.hole_scores_removed + ' hole scores deleted</li>' +
+        '<li>' + data.hole_results_removed + ' hole-by-hole rows deleted</li></ul>';
+    }catch(err){
+      alert("Could not remove that file: " + (err.message || err));
+      btn.disabled = false;
+    }
+  });
+}
+
+/* ---------- entering a course's pars ---------- */
+let parCourseId = null;
+
+function openParEditor(courseId, name, holes){
+  parCourseId = courseId;
+  $("parCourse").textContent = name;
+  $("parMsg").textContent = "";
+  $("parGrid").innerHTML = Array.from({length: holes}, (_, i) =>
+    '<div class="parcell"><label for="par'+(i+1)+'">'+(i+1)+'</label>' +
+    '<input id="par'+(i+1)+'" type="number" min="3" max="6" step="1" value="4" ' +
+    'inputmode="numeric" aria-label="Par for hole '+(i+1)+'"></div>').join("");
+  $("parEditor").classList.remove("hidden");
+  updateParTotal();
+  // Start from the pars on file, if any, so a correction changes only
+  // the holes that are wrong.
+  if(live){
+    client.from("holes").select("hole_number, par, par_certain").eq("course_id", courseId)
+      .then(({data}) => {
+        if(!data || parCourseId !== courseId) return;
+        const inputs = $("parGrid").querySelectorAll("input");
+        for(const h of data){
+          const el = inputs[h.hole_number - 1];
+          if(el){ el.value = h.par; el.classList.toggle("unsure", h.par_certain === false); }
+        }
+        updateParTotal();
+      });
+  }
+  $("parEditor").scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function parValues(){
+  return Array.from($("parGrid").querySelectorAll("input")).map(i => Number(i.value));
+}
+
+function updateParTotal(){
+  const v = parValues();
+  const bad = v.some(x => !(x >= 3 && x <= 6));
+  $("parTotal").textContent = bad
+    ? "every hole needs a par between 3 and 6"
+    : "total par " + v.reduce((a,b) => a+b, 0);
+}
+
+function setupParEditor(){
+  $("layoutBody").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("[data-par]");
+    if(!btn) return;
+    openParEditor(Number(btn.getAttribute("data-par")),
+                  btn.getAttribute("data-name"),
+                  Number(btn.getAttribute("data-holes")) || 18);
+  });
+
+  $("parGrid").addEventListener("input", updateParTotal);
+
+  $("parInfer").addEventListener("click", async () => {
+    if(parCourseId === null) return;
+    if(!live){ $("parMsg").textContent = "Working pars out needs a live connection."; return; }
+    $("parInfer").disabled = true;
+    $("parMsg").textContent = "Reading the rounds played here\u2026";
+    const inputs = $("parGrid").querySelectorAll("input");
+    inputs.forEach(x => x.classList.remove("unsure"));
+    try{
+      // The search runs in Postgres; this only displays its answer.
+      const {data: res, error} = await client.rpc("infer_course_layout", {p_course_id: parCourseId});
+      if(error) throw error;
+      if(!res || !res.ok){ $("parMsg").textContent = (res && res.reason) || "No answer."; return; }
+
+      res.pars.forEach((p, i) => { if(inputs[i]) inputs[i].value = p; });
+      updateParTotal();
+      (res.unsure_holes || []).forEach(h => { if(inputs[h - 1]) inputs[h - 1].classList.add("unsure"); });
+      const r = res.rounds_used + (res.rounds_used === 1 ? " round" : " rounds");
+      if(res.fits === 1 && res.complete){
+        $("parMsg").textContent = "Worked out from " + r + ": every layout was checked and " +
+          "this is the only one that fits.";
+      }else if(!res.complete){
+        $("parMsg").textContent = "At least " + res.fits + " layouts fit " + r + ", too many to " +
+          "list, so no hole is certain. Correct the ones you know.";
+      }else{
+        $("parMsg").textContent = res.fits + " layouts fit " + r + ". They disagree on the " +
+          res.unsure_holes.length + " holes in orange; the rest are certain.";
+      }
+    }catch(err){
+      $("parMsg").textContent = "Could not work them out: " + (err.message || err);
+    }finally{
+      $("parInfer").disabled = false;
+    }
+  });
+  $("parCancel").addEventListener("click", () => {
+    $("parEditor").classList.add("hidden");
+    parCourseId = null;
+  });
+
+  $("parSave").addEventListener("click", async () => {
+    if(parCourseId === null) return;
+    const pars = parValues();
+    if(pars.some(x => !(x >= 3 && x <= 6))){
+      $("parMsg").textContent = "Every hole needs a par between 3 and 6.";
+      return;
+    }
+    if(!live){
+      $("parMsg").textContent = "Saving pars needs a live connection.";
+      return;
+    }
+    $("parSave").disabled = true;
+    $("parMsg").textContent = "Saving and filling in rounds\u2026";
+    try{
+      const {data, error} = await client.rpc("apply_course_layout",
+        {p_course_id: parCourseId, p_pars: pars, p_yards: null});
+      if(error) throw error;
+      if(!data || data.ok !== true){
+        $("parMsg").textContent = (data && data.error) || "Could not save those pars.";
+        return;
+      }
+      let msg = "Saved par " + data.total_par + " for " + data.course + ". " +
+                data.rounds_filled_in + " rounds now have hole-by-hole detail.";
+      if(Number(data.rounds_with_putt_gap) > 0){
+        msg += " " + data.rounds_with_putt_gap + " of them could not place " +
+               data.putts_unplaced + " putts, because the archive's own green and putt " +
+               "totals disagree on those rounds.";
+      }
+      // The editor (and parMsg inside it) is hidden after a save, and the
+      // course drops off the waiting list, so the result has to be shown
+      // somewhere that stays on screen.
+      $("parEditor").classList.add("hidden");
+      layoutFailures.delete(parCourseId);
+      parCourseId = null;
+      ranksCache = null; awardsCache = null;
+      await refreshPlayers();
+      await show(Number($("who").value));
+      const out = $("impout");
+      out.className = "impout on";
+      out.innerHTML = '<span class="ok">' + esc(msg) + '</span>' +
+        '<ul><li>Those rounds keep their real dates. Use <b>All rounds</b> at the top ' +
+        '(or set the dates) to see them on the scorecard.</li></ul>';
+      out.scrollIntoView({behavior:"smooth", block:"nearest"});
+    }catch(err){
+      $("parMsg").textContent = "Could not save those pars: " + (err.message || err);
+    }finally{
+      $("parSave").disabled = false;
+    }
+  });
+}
+
+function showProblem(e){
+  setStatus("err", "Query failed");
+  $("failure").classList.remove("hidden");
+  $("failText").textContent = (e && e.message) || String(e);
+}
+
+boot().catch(showProblem);
+</script>
+</body>
+</html>
